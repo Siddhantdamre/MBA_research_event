@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Research event{% endblock %}</title>
+<style>
+  :root { --bg:#f8f9f7; --ink:#1c2321; --muted:#5a6662; --line:#d3dad6; --accent:#0f6b52; --warn:#9a3412; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#131816; --ink:#e9efec; --muted:#a0ada8; --line:#323c38; --accent:#5fd0ac; --warn:#fdba74; } }
+  * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, "Segoe UI", sans-serif; }
+  header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding:10px 16px; } header form { margin:0; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 64px; } h1 { font-size:28px; margin:0 0 8px; } h2 { font-size:20px; margin:36px 0 8px; }
+  p { max-width:68ch; } .muted { color:var(--muted); font-size:14px; } .warn { color:var(--warn); border-left:4px solid var(--warn); padding-left:12px; }
+  .scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; } th, td { text-align:left; padding:6px 12px 6px 0; border-bottom:1px solid var(--line); } .n { text-align:right; }
+  label { display:block; margin:10px 0 4px; } input, textarea { font:inherit; width:100%; max-width:480px; padding:8px; border:1px solid var(--muted); border-radius:5px; background:transparent; color:inherit; }
+  button { font:inherit; margin-top:12px; padding:8px 16px; border:0; border-radius:5px; background:var(--accent); color:var(--bg); cursor:pointer; } header button { margin:0; }
+  article { border-bottom:1px solid var(--line); padding:12px 0 20px; } .text { white-space:pre-wrap; } a { color:var(--accent); } :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+</style></head><body>
+<header><strong>Research event</strong>{% if g.user %}<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">{{ g.user.username }} <button>Log out</button></form>{% endif %}</header>
+<main>{% for m in get_flashed_messages() %}<p role="status"><strong>{{ m }}</strong></p>{% endfor %}{% block body %}{% endblock %}</main></body></html>

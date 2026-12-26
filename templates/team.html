@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}<h1>{{ g.user.username }}</h1>
+{% for a in announcements %}<p>{{ a.message }} <span class="muted">{{ a.created }}</span></p>{% endfor %}
+{% for r in rounds if r.open %}<h2>Round {{ r.number }}: open until {{ r.deadline.replace('T', ' ') }}</h2>
+<form method="post" action="{{ url_for('submit') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="round" value="{{ r.number }}">
+<label for="p{{ r.number }}">Your proposal</label><textarea id="p{{ r.number }}" name="proposal" rows="8" required>{% for p in mine if p.round == r.number %}{{ p.proposal }}{% endfor %}</textarea><br><button>Save proposal</button></form>
+{% else %}<p>No round is open right now.</p>{% endfor %}
+{% for p in mine if p.id in notes %}<h2>Round {{ p.round }}: closed</h2><p class="text">{{ p.proposal }}</p>
+{% for n in notes[p.id] %}<p><strong>Judge {{ loop.index }}:</strong> {{ n }}</p>{% else %}<p class="muted">No feedback yet.</p>{% endfor %}{% endfor %}{% endblock %}

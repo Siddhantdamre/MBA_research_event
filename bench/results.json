@@ -1,0 +1,181 @@
+{
+ "setup": {
+  "teams": 24,
+  "judges": 6,
+  "scores_per_team": 3,
+  "quality_sd": 8,
+  "noise_sd": 5,
+  "events": 2000,
+  "seed": 1
+ },
+ "rows": [
+  {
+   "judge_spread": 0,
+   "plan": "two rooms",
+   "method": "average",
+   "best_team_wins": 0.659,
+   "pairs_wrong": 0.10932246376811572
+  },
+  {
+   "judge_spread": 0,
+   "plan": "two rooms",
+   "method": "adjusted",
+   "best_team_wins": 0.659,
+   "pairs_wrong": 0.10932246376811572
+  },
+  {
+   "judge_spread": 0,
+   "plan": "random",
+   "method": "average",
+   "best_team_wins": 0.668,
+   "pairs_wrong": 0.11027173913043455
+  },
+  {
+   "judge_spread": 0,
+   "plan": "random",
+   "method": "adjusted",
+   "best_team_wins": 0.6615,
+   "pairs_wrong": 0.11258333333333308
+  },
+  {
+   "judge_spread": 0,
+   "plan": "linked",
+   "method": "average",
+   "best_team_wins": 0.6885,
+   "pairs_wrong": 0.109748188405797
+  },
+  {
+   "judge_spread": 0,
+   "plan": "linked",
+   "method": "adjusted",
+   "best_team_wins": 0.68,
+   "pairs_wrong": 0.11179166666666655
+  },
+  {
+   "judge_spread": 4,
+   "plan": "two rooms",
+   "method": "average",
+   "best_team_wins": 0.637,
+   "pairs_wrong": 0.12323007246376791
+  },
+  {
+   "judge_spread": 4,
+   "plan": "two rooms",
+   "method": "adjusted",
+   "best_team_wins": 0.637,
+   "pairs_wrong": 0.12323007246376791
+  },
+  {
+   "judge_spread": 4,
+   "plan": "random",
+   "method": "average",
+   "best_team_wins": 0.634,
+   "pairs_wrong": 0.12503079710144907
+  },
+  {
+   "judge_spread": 4,
+   "plan": "random",
+   "method": "adjusted",
+   "best_team_wins": 0.664,
+   "pairs_wrong": 0.11285869565217373
+  },
+  {
+   "judge_spread": 4,
+   "plan": "linked",
+   "method": "average",
+   "best_team_wins": 0.649,
+   "pairs_wrong": 0.1252336956521737
+  },
+  {
+   "judge_spread": 4,
+   "plan": "linked",
+   "method": "adjusted",
+   "best_team_wins": 0.681,
+   "pairs_wrong": 0.11186594202898563
+  },
+  {
+   "judge_spread": 8,
+   "plan": "two rooms",
+   "method": "average",
+   "best_team_wins": 0.579,
+   "pairs_wrong": 0.15038586956521705
+  },
+  {
+   "judge_spread": 8,
+   "plan": "two rooms",
+   "method": "adjusted",
+   "best_team_wins": 0.579,
+   "pairs_wrong": 0.15038586956521705
+  },
+  {
+   "judge_spread": 8,
+   "plan": "random",
+   "method": "average",
+   "best_team_wins": 0.555,
+   "pairs_wrong": 0.15720471014492718
+  },
+  {
+   "judge_spread": 8,
+   "plan": "random",
+   "method": "adjusted",
+   "best_team_wins": 0.66,
+   "pairs_wrong": 0.11352173913043469
+  },
+  {
+   "judge_spread": 8,
+   "plan": "linked",
+   "method": "average",
+   "best_team_wins": 0.5705,
+   "pairs_wrong": 0.15840398550724585
+  },
+  {
+   "judge_spread": 8,
+   "plan": "linked",
+   "method": "adjusted",
+   "best_team_wins": 0.674,
+   "pairs_wrong": 0.11247644927536211
+  },
+  {
+   "judge_spread": 12,
+   "plan": "two rooms",
+   "method": "average",
+   "best_team_wins": 0.55,
+   "pairs_wrong": 0.17624094202898571
+  },
+  {
+   "judge_spread": 12,
+   "plan": "two rooms",
+   "method": "adjusted",
+   "best_team_wins": 0.55,
+   "pairs_wrong": 0.17623913043478284
+  },
+  {
+   "judge_spread": 12,
+   "plan": "random",
+   "method": "average",
+   "best_team_wins": 0.474,
+   "pairs_wrong": 0.19236594202898472
+  },
+  {
+   "judge_spread": 12,
+   "plan": "random",
+   "method": "adjusted",
+   "best_team_wins": 0.658,
+   "pairs_wrong": 0.11455253623188391
+  },
+  {
+   "judge_spread": 12,
+   "plan": "linked",
+   "method": "average",
+   "best_team_wins": 0.485,
+   "pairs_wrong": 0.19476992753623115
+  },
+  {
+   "judge_spread": 12,
+   "plan": "linked",
+   "method": "adjusted",
+   "best_team_wins": 0.6725,
+   "pairs_wrong": 0.11348188405797083
+  }
+ ]
+}

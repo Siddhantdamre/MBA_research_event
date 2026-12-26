@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block body %}<h1>Results</h1>
+<p>{% for r in rounds %}{% if r.number == chosen %}<strong>Round {{ r.number }}</strong>{% else %}<a href="{{ url_for('admin', round=r.number) }}">Round {{ r.number }}</a>{% endif %} {% endfor %}</p>
+{% if results %}
+{% if results.missing %}<p class="warn">{{ results.missing }} scores are still missing. The order can change.</p>{% endif %}
+{% if results.groups|length > 1 %}<p class="warn">These teams were scored by {{ results.groups|length }} sets of judges with nobody in common. The order between the sets is not fair, and no calculation can fix it. Have one judge score teams from each set.</p>{% endif %}
+{% if results.fragile %}<p class="warn">The winner depends on one judge.{% for j, t in results.fragile.items() %} Without {{ j }}, {{ t }} would win.{% endfor %} Consider another score for the top teams.</p>{% endif %}
+<div class="scroll"><table><tr><th class="n">Place</th><th>Team</th><th class="n">Adjusted score</th><th class="n">Plain average</th><th class="n">Place by average</th></tr>
+{% for t in results.teams %}<tr><td class="n">{{ t.place }}</td><td>{{ t.name }}</td><td class="n">{{ '%.1f'|format(t.adjusted) }}</td><td class="n">{{ '%.1f'|format(t.raw) }}</td><td class="n">{{ t.raw_place }}</td></tr>{% endfor %}</table></div>
+<p class="muted">The adjusted score removes each judge's habit of scoring high or low, worked out from the teams they share with other judges.</p>
+<h2>Judges, harshest first</h2><div class="scroll"><table><tr><th>Judge</th><th class="n">Points above or below the others</th><th class="n">Teams scored</th></tr>
+{% for j in results.judges %}<tr><td>{{ j.name }}</td><td class="n">{{ '%+.1f'|format(j.leniency) }}</td><td class="n">{{ j.count }}</td></tr>{% endfor %}</table></div>
+{% else %}<p>No scores in this round yet. {{ proposals }} proposals, {{ judges }} judges.</p>
+<form method="post" action="{{ url_for('panels') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="round" value="{{ chosen }}">
+<label for="n">Judges per team</label><input id="n" name="per_team" type="number" min="1" max="{{ judges }}" value="{{ [3, judges]|min }}"><button>Assign judges</button></form>{% endif %}
+<h2>Set a round</h2><form method="post" action="{{ url_for('set_round') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<label for="r">Round</label><input id="r" name="round" type="number" min="1" required><label for="d">Deadline</label><input id="d" name="deadline" type="datetime-local" required><button>Save round</button></form>
+<h2>Post an announcement</h2><form method="post" action="{{ url_for('announce') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<label for="m">Message to all teams</label><textarea id="m" name="message" rows="3" required></textarea><br><button>Post</button></form>{% endblock %}

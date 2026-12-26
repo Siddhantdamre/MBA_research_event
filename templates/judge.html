@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>Proposals to score</h1>
+{% for p in todo %}<article><h2>{{ p.team }}, round {{ p.round }}{% if p.score is not none %} <span class="muted">scored</span>{% endif %}</h2><p class="text">{{ p.proposal }}</p>
+<form method="post" action="{{ url_for('score', proposal=p.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<label for="s{{ p.id }}">Score, 0 to 100</label><input id="s{{ p.id }}" name="score" type="number" min="0" max="100" value="{{ p.score if p.score is not none }}" required>
+<label for="f{{ p.id }}">Feedback for the team</label><textarea id="f{{ p.id }}" name="feedback" rows="3" required>{{ p.feedback or '' }}</textarea><br><button>Save score</button></form></article>
+{% else %}<p>Nothing assigned to you yet.</p>{% endfor %}{% endblock %}
