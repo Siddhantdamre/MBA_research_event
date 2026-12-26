@@ -3,6 +3,8 @@
 python app.py --demo                    sample event in memory, prints the logins
 python app.py create-user NAME ROLE     role is admin, judge or team; prints a new password
 python app.py                           run with event.db
+
+Already have a score sheet? /sheet ranks it in the browser, no accounts needed.
 """
 import argparse
 import hmac
@@ -13,7 +15,7 @@ import sqlite3
 from datetime import datetime
 from functools import wraps
 
-from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, g, redirect, render_template, request, send_from_directory, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import scoring
@@ -144,6 +146,16 @@ def create_app(db_path="event.db", secret=None):
     def home():
         user = db().execute("SELECT role FROM users WHERE id = ?", (session.get("user"),)).fetchone()
         return redirect(url_for(user["role"] if user else "login"))
+
+    docs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs")
+
+    @app.get("/sheet")
+    def sheet():
+        return send_from_directory(docs, "sheet.html")
+
+    @app.get("/sheet.mjs")
+    def sheet_js():
+        return send_from_directory(docs, "sheet.mjs", mimetype="text/javascript")
 
     @app.route("/login", methods=["GET", "POST"])
     def login():

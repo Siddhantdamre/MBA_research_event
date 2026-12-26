@@ -1,0 +1,42 @@
+{
+ "films_used": 203,
+ "rater_habit_sd": 0.3861063370539639,
+ "rater_habit_p10_p90": [
+  -0.4605337687552146,
+  0.46905954770544395
+ ],
+ "settings": [
+  {
+   "judges": 6,
+   "ratings_per_film": 3,
+   "events": 128,
+   "plain_picks_crowd_favourite": 0.25,
+   "adjusted_picks_crowd_favourite": 0.2265625,
+   "plain_rank_correlation": 0.5731046195652174,
+   "adjusted_rank_correlation": 0.5942187500000004
+  },
+  {
+   "judges": 12,
+   "ratings_per_film": 3,
+   "events": 1000,
+   "plain_picks_crowd_favourite": 0.178,
+   "adjusted_picks_crowd_favourite": 0.199,
+   "plain_rank_correlation": 0.5488313043478271,
+   "adjusted_rank_correlation": 0.5684939130434778
+  },
+  {
+   "judges": 12,
+   "ratings_per_film": 2,
+   "events": 1000,
+   "plain_picks_crowd_favourite": 0.136,
+   "adjusted_picks_crowd_favourite": 0.143,
+   "plain_rank_correlation": 0.4580008695652179,
+   "adjusted_rank_correlation": 0.4615156521739127
+  }
+ ],
+ "heldout": {
+  "ratings_hidden": 3993,
+  "rmse_film_average": 1.0210235453023173,
+  "rmse_film_plus_rater_habit": 0.9427769151906313
+ }
+}

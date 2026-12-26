@@ -16,6 +16,29 @@ How often the truly best team wins, in 2,000 made-up events per row (24 teams, 6
 
 *Judges assigned by the app. Differences are standard deviations on a 0 to 100 scale. Source: [`bench/results.json`](bench/results.json), `python bench/simulate.py`, about 15 seconds.*
 
+## Already have a score sheet? Drop it in
+
+Most events score in a Google Form or a spreadsheet and will not set up accounts. `python app.py`, then open **`/sheet`** (no login): drop in the CSV, or paste the cells. The sheet stays in the browser.
+
+- **Reads sheets as they arrive:** form exports (Timestamp, Email, Your name, Team, one column per criterion, added up), one row per team with a column per judge, or Team/Judge/Score. Scores typed as `8,5`, `8/10`, `85%` or `7 (good)`.
+- **Cleans what goes wrong on the day:** a judge who resubmitted (the latest entry counts); `COI`, `absent`, `N/A` and blanks (left out, never zero); a row missing one criterion (left out, since a partial total looks harsh); the same team typed two ways ("team 7 " and "Team 7").
+- **Catches a judge on the wrong scale.** A judge who scored out of 10 while everyone else used 100 is not harsh, they misread the form. The page spots it and rescales them, with a box to undo.
+- **Says how sure the winner is.** "Too close to call: A (52%), B (46%)" instead of a ranking to one decimal place, plus a CSV of the result.
+
+### Tested on real graders
+
+The table above uses made-up judges. To check on real people, `bench/real_raters.py` stages events from MovieLens 100k (943 people rating films 1 to 5; grouplens.org, not stored here). Each event has 24 well-known films, 12 judges and 3 real ratings per film. The answer key is each film's average over the whole crowd of hundreds.
+
+| 1,000 events from real ratings | plain average | **adjusted** |
+|---|---|---|
+| rank agreement with the crowd (Spearman) | 0.549 | **0.568** |
+| picks the crowd's favourite | 17.8% | **19.9%** |
+| error predicting a hidden rating (RMSE, all 100,000 ratings) | 1.021 | **0.943** |
+
+Real raters do have habits, so the adjustment helps, but less than in the simulation: on a 1 to 5 scale, three ratings per film are mostly noise. Real raters also differ in **spread**: a tenth of them use under half the typical range. Correcting for spread as well predicts hidden ratings slightly better (error 0.919 against 0.931 in one split), but in events with a few scores per judge it ranked worse than correcting for habit alone (rank agreement 0.553 against 0.565). So the page corrects habit, and corrects scale only for the blatant out-of-10 case.
+
+**Is "chance of being first" honest?** `node bench/calibration.mjs` runs events with a known best team. A plain re-run is overconfident because the team on top is often the one whose noise ran high (the winner's curse): stated 96%, true 81%. The page shrinks each team towards the average by as much as its noise could explain. In most ranges the stated chance is now within about 5 points of the true rate. When scores are very noisy and the page says above 90%, the truth is still about 84%.
+
 ## The organiser also gets warned
 
 A ranking can look exact and still be unsafe. The results page says so when:
@@ -36,7 +59,8 @@ quality, leniency = fit([("team A", "judge 1", 82), ("team A", "judge 2", 64), (
 ```bash
 pip install -r requirements.txt            # Flask only
 python app.py --demo                       # sample event at http://localhost:5000, prints the logins
-python -m unittest discover -s tests       # 12 tests
+python -m unittest discover -s tests       # 13 tests
+npm test                                   # 7 tests for the score-sheet page (Node 20+)
 ```
 
 Log in as `organiser` to see the ranking. For the sample I picked random numbers that make the winner change, so you can see the effect; that is not always the case.
@@ -53,7 +77,7 @@ I committed [five predictions](PREDICTIONS.md) before running the simulation. Fo
 
 ## Limits
 
-- The simulation is made up, and its judges behave the way the method assumes: each is off by a constant amount. A judge who is only harsh on one topic, or who uses a narrower range of scores, is not corrected.
+- The main simulation is made up, and its judges behave the way the method assumes: each is off by a constant amount. The MovieLens check shows real habits are smaller relative to noise. A judge who is only harsh on one topic, or who uses a narrower range of scores, is not corrected.
 - When judges do not differ at all, adjusting costs a little (68.0% against 68.8%).
 - Even the adjusted winner is the true best only about two times in three, because three noisy scores per team are few.
 - The method is standard least squares with a small pull towards "no bias". The strength of that pull is a fixed choice, not tuned.

@@ -1,0 +1,9 @@
+{
+  "name": "mba-research-event-sheet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "calibration": "node bench/calibration.mjs"
+  }
+}

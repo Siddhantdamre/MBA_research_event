@@ -52,6 +52,16 @@ class App(unittest.TestCase):
         self.assertIn("Clear", red.get("/team").get_data(as_text=True))
         self.assertEqual(self.post(red, "/team/submit", round="1", proposal="late").status_code, 400)
 
+    def test_the_score_sheet_page_needs_no_login(self):
+        c = self.app.test_client()
+        page = c.get("/sheet")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b"score sheet", page.data)
+        js = c.get("/sheet.mjs")
+        self.assertEqual(js.status_code, 200)
+        self.assertIn("javascript", js.content_type)
+        page.close(); js.close()
+
     def test_forms_need_their_token(self):
         boss = self.client("boss")
         self.assertEqual(boss.post("/admin/announce", data={"message": "forged"}).status_code, 400)

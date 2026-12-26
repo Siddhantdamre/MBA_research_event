@@ -17,3 +17,8 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Simulation smoke run
         run: python bench/simulate.py 50
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Score-sheet page tests
+        run: npm test

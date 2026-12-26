@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fair ranking from your score sheet</title>
+<style>
+  :root { --bg:#f8f9f7; --ink:#1c2321; --muted:#5a6662; --line:#d3dad6; --accent:#0f6b52; --warn:#9a3412; --harsh:#b4532a; --kind:#2f6fb0; --panel:#eef2ef; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#131816; --ink:#e9efec; --muted:#a0ada8; --line:#323c38; --accent:#5fd0ac; --warn:#fdba74; --harsh:#e8875a; --kind:#7fb0e6; --panel:#1b2220; } }
+  * { box-sizing:border-box; } [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, "Segoe UI", sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:28px 16px 72px; } h1 { font-size:30px; line-height:1.2; margin:0 0 10px; } h2 { font-size:20px; margin:36px 0 8px; }
+  p { max-width:70ch; } .muted { color:var(--muted); font-size:14px; } a { color:var(--accent); } code { font-size:14px; }
+  .drop { display:block; border:2px dashed var(--line); border-radius:10px; padding:26px; text-align:center; cursor:pointer; margin:18px 0 8px; }
+  .drop.over, .drop:focus-within { border-color:var(--accent); } .drop input { position:absolute; opacity:0; width:1px; height:1px; }
+  textarea { width:100%; min-height:90px; font:13px/1.4 ui-monospace, Consolas, monospace; padding:8px; border:1px solid var(--line); border-radius:6px; background:transparent; color:inherit; }
+  button { font:inherit; padding:8px 16px; border:1px solid var(--accent); border-radius:6px; background:var(--accent); color:var(--bg); cursor:pointer; margin:8px 8px 0 0; }
+  button.ghost { background:transparent; color:var(--accent); }
+  .verdict { font-size:19px; padding:14px 16px; border-radius:8px; background:var(--panel); border-left:5px solid var(--accent); margin:18px 0; }
+  .verdict.unsure { border-left-color:var(--warn); }
+  ul.notes { padding-left:0; list-style:none; } ul.notes li { padding:4px 0 4px 12px; border-left:3px solid var(--line); margin:4px 0; font-size:15px; }
+  ul.notes li.warn { border-left-color:var(--warn); } ul.notes li.warn::before { content:"Check: "; font-weight:600; color:var(--warn); }
+  .scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:15px; }
+  th, td { text-align:left; padding:6px 12px 6px 0; border-bottom:1px solid var(--line); vertical-align:middle; } th { font-weight:600; font-size:13px; color:var(--muted); } .n { text-align:right; }
+  .move.up { color:var(--accent); } .move.down { color:var(--warn); }
+  .chance { display:inline-block; height:8px; border-radius:0 4px 4px 0; background:var(--accent); vertical-align:middle; margin-right:6px; min-width:1px; }
+  .lean { position:relative; width:160px; height:14px; } .lean .axis { position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--muted); }
+  .lean .bar { position:absolute; top:3px; height:8px; } .lean .bar.harsh { background:var(--harsh); border-radius:4px 0 0 4px; } .lean .bar.kind { background:var(--kind); border-radius:0 4px 4px 0; }
+  label.opt { display:inline-flex; gap:6px; align-items:center; margin:8px 16px 0 0; font-size:15px; }
+  .error { color:var(--warn); font-weight:600; } :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+</style></head><body><main>
+<h1>A harsh judge should not pick your winner</h1>
+<p>Drop in the score sheet you already have: a Google Forms or Microsoft Forms export, or a spreadsheet with one row per team and a column per judge. When each judge saw only some teams, a strict one drags down whoever they got. This page measures each judge's habit from the teams they share with others, takes it out, and tells you how sure the winner is. <strong>The file never leaves your browser.</strong></p>
+
+<label class="drop" id="drop"><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv"><strong id="dropText">Drop a CSV here, or choose one</strong><br><span class="muted">or paste below, straight from a spreadsheet</span></label>
+<textarea id="paste" placeholder="Team,Judge,Score&#10;Solar dryer,Dr Rao,78&#10;…" aria-label="Paste the score sheet"></textarea>
+<div><button id="go">Rank</button><button class="ghost" id="sample">Try a messy sample sheet</button></div>
+<p class="muted">Understood: columns like Team / Project / Entry, Judge / Reviewer / Your name / Email, and a Score or Total, or one column per criterion (added up). Scores such as <code>8</code>, <code>8,5</code>, <code>8/10</code>, <code>85%</code>. Blank, <code>N/A</code>, <code>COI</code> and <code>absent</code> are left out, never counted as zero. Excel files: save as CSV first.</p>
+<p id="error" class="error" role="alert" hidden></p>
+
+<section id="out" hidden aria-live="polite">
+  <div id="verdict" class="verdict"></div>
+  <h2>What the page understood</h2>
+  <ul class="notes" id="notes"></ul>
+  <div id="scaleBox" hidden><label class="opt"><input type="checkbox" id="fixScale" checked> Put judges who used a smaller scale on the same scale</label></div>
+  <h2>Ranking</h2>
+  <p class="muted" id="summary"></p>
+  <div class="scroll"><table id="teams"><thead><tr><th class="n">Place</th><th>Team</th><th class="n">Adjusted</th><th class="n">Plain average</th><th>Moved</th><th class="n">Scores</th><th>Chance of being truly first</th></tr></thead><tbody></tbody></table></div>
+  <p><button class="ghost" id="download">Download the ranking (CSV)</button></p>
+  <h2>Judges</h2>
+  <p class="muted">How far each judge sat from the others on the same teams. Their scores are corrected by this much.</p>
+  <div class="scroll"><table id="judges"><thead><tr><th>Judge</th><th class="n">Teams scored</th><th>Habit</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="muted" id="method"></p>
+</section>
+<p class="muted" style="margin-top:40px">Method: each score is team quality + judge habit + noise, fitted by least squares with a small pull towards "no habit" (the same model as the event app's <code>scoring.py</code>). "Chance of being truly first" re-runs the ranking with the sheet's own noise and corrects for the winner's curse; on events with a known best team it is within about 5 points of the real rate in most ranges. <a href="https://github.com/Siddhantdamre/MBA_research_event">Code and tests</a></p>
+</main>
+<script type="module">
+import { rankSheet, toCSV } from "./sheet.mjs";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let text = "", result = null;
+
+function sampleSheet() {
+  // a Google Forms export as it really arrives: one harsh judge, one who scored out of 10, a resubmission,
+  // a conflict of interest, a forgotten criterion, a team name typed two ways
+  const teams = ["Solar dryer", "Water ATM", "Crop doctor app", "Biochar bricks", "Clinic queue SMS", "E-waste kiosk", "Rain gauge net", "Seed library", "Cold chain box", "Bus tracker", "Loom sensor", "Milk tester"];
+  const truth = [27, 24, 26, 20, 23, 18, 21, 17, 25, 19, 22, 16];
+  const judges = [["Dr Rao", 0], ["Ms Iyer", -5], ["Prof Mehta", 2], ["Mr Shah", 1], ["Dr Fernandes", 0], ["Ms Gill", 1]];
+  let x = 11; const r = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  const lines = ["Timestamp,Email Address,Your name,Team,Innovation (1-10),Feasibility (1-10),Pitch (1-10),Comments"];
+  let minute = 0;
+  teams.forEach((t, i) => {
+    for (let k = 0; k < 3; k++) {
+      const [name, habit] = judges[(i * 2 + k) % 6];
+      const total = truth[i] + habit + (r() - 0.5) * 4;
+      const parts = [0.36, 0.33, 0.31].map((w) => Math.max(1, Math.min(10, Math.round(total * w))));
+      const stamp = `2026/03/14 10:${String(minute++).padStart(2, "0")}:00`;
+      let cells = parts.map(String), note = "";
+      if (name === "Prof Mehta") { cells = parts.map((p) => (p / 10).toFixed(1)); note = "scored out of 1"; }
+      if (name === "Mr Shah" && i === 4) { cells = ["COI", "COI", "COI"]; note = "my student"; }
+      if (name === "Ms Gill" && i === 8) { cells[2] = ""; note = "left before the pitch"; }
+      const teamName = i === 2 && k === 1 ? "crop doctor app " : t;
+      lines.push([stamp, name.toLowerCase().replace(/\W/g, "") + "@college.edu", name, teamName, ...cells, note].join(","));
+    }
+  });
+  lines.push(`2026/03/14 11:30:00,drrao@college.edu,Dr Rao,${teams[0]},9,9,9,raised after Q&A`);
+  return lines.join("\n");
+}
+
+function run() {
+  $("error").hidden = true;
+  if (!text.trim()) { showError("Drop a file or paste a sheet first."); return; }
+  try {
+    result = rankSheet(text, { fixScale: $("fixScale").checked });
+    render(result);
+  } catch (e) { $("out").hidden = true; showError(e.message); }
+}
+function showError(m) { $("error").textContent = m; $("error").hidden = false; }
+
+function render(r) {
+  $("out").hidden = false;
+  const unsure = !/wins clearly/.test(r.verdict);
+  $("verdict").textContent = r.verdict;
+  $("verdict").className = "verdict" + (unsure ? " unsure" : "");
+  const fr = Object.entries(r.fragile);
+  const notes = [...r.notes];
+  if (fr.length) notes.push({ level: "warn", text: `Without ${fr.map(([j, t]) => `${j}, ${t} would have won`).join("; without ")}.` });
+  $("notes").innerHTML = notes.map((n) => `<li class="${n.level}">${esc(n.text)}</li>`).join("");
+  $("scaleBox").hidden = !r.mismatch.length;
+  $("summary").textContent = `${r.n.scores} scores, ${r.n.teams} teams, ${r.n.judges} judges. Typical scoring noise: ±${r.noiseSd.toFixed(1)} points.`;
+  const changed = r.teams.filter((t) => t.place !== t.rawPlace).length;
+  $("teams").tBodies[0].innerHTML = r.teams.map((t) => {
+    const d = t.rawPlace - t.place;
+    const mv = d > 0 ? `<span class="move up">▲ ${d}</span>` : d < 0 ? `<span class="move down">▼ ${-d}</span>` : "–";
+    return `<tr><td class="n">${t.place}</td><td>${esc(t.name)}</td><td class="n">${t.adjusted.toFixed(1)}</td><td class="n">${t.raw.toFixed(1)}</td><td>${mv}</td><td class="n">${t.scores}</td>` +
+      `<td><span class="chance" style="width:${Math.round(100 * t.win)}px"></span>${t.win >= 0.005 ? Math.round(100 * t.win) + "%" : "<1%"}</td></tr>`;
+  }).join("");
+  const maxAbs = Math.max(1, ...r.judges.map((j) => Math.abs(j.leniency)));
+  $("judges").tBodies[0].innerHTML = r.judges.map((j) => {
+    const w = Math.round((70 * Math.abs(j.leniency)) / maxAbs), harsh = j.leniency < 0;
+    const label = Math.abs(j.leniency) < 0.5 ? "about average" : `${Math.abs(j.leniency).toFixed(1)} points ${harsh ? "harsher" : "more generous"}`;
+    return `<tr><td>${esc(j.name)}</td><td class="n">${j.count}</td><td><div class="lean" title="${esc(label)}"><div class="axis"></div><div class="bar ${harsh ? "harsh" : "kind"}" style="${harsh ? `right:50%` : `left:50%`};width:${w}px"></div></div></td><td>${esc(label)}</td></tr>`;
+  }).join("");
+  $("method").textContent = changed ? `The adjustment changed the place of ${changed} of ${r.n.teams} teams.` : "The adjustment did not change any place: the judges' habits were balanced across teams.";
+}
+
+async function readFile(f) {
+  if (!f) return;
+  if (/\.xlsx?$|\.ods$/i.test(f.name)) { showError("This is a spreadsheet file. Save it as CSV (File → Download → CSV in Google Sheets; Save As → CSV in Excel), or copy the cells and paste them below."); return; }
+  if (f.size > 20e6) { showError("That file is over 20 MB, which is far more than a score sheet. Is it the right file?"); return; }
+  text = await f.text(); $("paste").value = ""; $("dropText").textContent = `${f.name} · ${Math.round(f.size / 1024)} KB`; run();
+}
+$("file").addEventListener("change", (e) => readFile(e.target.files[0]));
+const drop = $("drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); readFile(e.dataTransfer.files[0]); });
+$("go").addEventListener("click", () => { if ($("paste").value.trim()) { text = $("paste").value; $("dropText").textContent = "Drop a CSV here, or choose one"; } run(); });
+$("sample").addEventListener("click", () => { text = sampleSheet(); $("paste").value = text; run(); });
+$("fixScale").addEventListener("change", run);
+$("download").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([toCSV(result)], { type: "text/csv" }));
+  a.download = "fair-ranking.csv"; a.click(); URL.revokeObjectURL(a.href);
+});
+</script>
+</body></html>

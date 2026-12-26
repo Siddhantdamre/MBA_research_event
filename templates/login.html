@@ -2,4 +2,5 @@
 <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
 <label for="u">Name</label><input id="u" name="username" autocomplete="username" required>
 <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
-<button>Log in</button></form>{% endblock %}
+<button>Log in</button></form>
+<p class="muted">Already scored the event in a spreadsheet or a form? <a href="/sheet">Rank your score sheet</a> without accounts.</p>{% endblock %}
